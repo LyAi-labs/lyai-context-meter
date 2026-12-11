@@ -1,7 +1,7 @@
 {
 	"name": "lyai-context-meter",
 	"displayName": "LyAi Token & Context Meter",
-	"description": "Monitor en tiempo real de ventana de contexto, tokens, cache hit y cuota en la barra de estado de VS Code (Antigravity CLI, Antigravity VS Code y Claude Code).",
+	"description": "Real-time status bar monitor for context window usage, tokens, cache hit ratio, and rate limits in VS Code (Antigravity CLI, Antigravity VS Code, and Claude Code).",
 	"publisher": "lyai",
 	"version": "1.2.0",
 	"license": "MIT",
@@ -38,15 +38,15 @@
 		"commands": [
 			{
 				"command": "lyaiContextMeter.menu",
-				"title": "LyAi Context Meter: Abrir menú / cambiar fuente"
+				"title": "LyAi Context Meter: Open menu / switch source"
 			},
 			{
 				"command": "lyaiContextMeter.refresh",
-				"title": "LyAi Context Meter: Actualizar ahora"
+				"title": "LyAi Context Meter: Refresh now"
 			},
 			{
 				"command": "lyaiContextMeter.toggleCompact",
-				"title": "LyAi Context Meter: Alternar modo compacto"
+				"title": "LyAi Context Meter: Toggle compact mode"
 			}
 		],
 		"configuration": {
@@ -61,27 +61,27 @@
 						"claude"
 					],
 					"default": "auto",
-					"description": "Fuente de telemetría (auto elige la sesión más reciente activa)."
+					"description": "Telemetry source (auto picks the most recently active session)."
 				},
 				"lyaiContextMeter.compact": {
 					"type": "boolean",
 					"default": false,
-					"description": "Mostrar versión compacta en la barra de estado."
+					"description": "Show compact version in the status bar."
 				},
 				"lyaiContextMeter.refreshMs": {
 					"type": "number",
 					"default": 2000,
-					"description": "Intervalo de refresco en milisegundos."
+					"description": "Refresh interval in milliseconds."
 				},
 				"lyaiContextMeter.barWidth": {
 					"type": "number",
 					"default": 12,
-					"description": "Ancho en bloques de la barra visual de contexto."
+					"description": "Width in blocks of the visual context bar."
 				},
 				"lyaiContextMeter.activeMinutes": {
 					"type": "number",
 					"default": 30,
-					"description": "Minutos sin actividad tras los que una sesión de Claude deja de contarse."
+					"description": "Inactivity minutes after which a Claude session is no longer counted."
 				}
 			}
 		},
