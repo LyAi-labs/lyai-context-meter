@@ -2,6 +2,8 @@
 
 Real-time status bar monitor for context window usage, token consumption, cache hit ratio, and rate limits in VS Code / Antigravity across **Claude Code**, **Antigravity CLI**, and **Antigravity VS Code**.
 
+![LyAi Token & Context Meter Tooltip](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/preview.png)
+
 ## Features
 
 - **Status Bar Indicator:** displays the active source, context window usage, cache hit ratio, remaining quota, and a `/compact` warning above 150k tokens.
