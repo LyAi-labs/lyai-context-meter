@@ -1,31 +1,31 @@
 # LyAi Token & Context Meter
 
-Monitor en tiempo real de ventana de contexto, consumo de tokens, cache hit y cuotas en la barra de estado de VS Code / Antigravity para **Claude Code**, **Antigravity CLI** y **Antigravity VS Code**.
+Real-time status bar monitor for context window usage, token consumption, cache hit ratio, and rate limits in VS Code / Antigravity across **Claude Code**, **Antigravity CLI**, and **Antigravity VS Code**.
 
-## Características
+## Features
 
-- **Barra de estado:** muestra fuente activa, uso de contexto, cache hit, cuota y aviso `/compact` a partir de 150k tokens.
-- **Tooltip a color:**
-  - Barras segmentadas por severidad (`<55%` cian, `55–80%` ámbar, `≥80%` rojo).
-  - Sesiones Claude en naranja y sesiones AGY/Gemini en multicolor azul.
-  - Cuotas **Claude Usage** y **AGY Usage** (incluyendo ventana de 5 h y semanal).
-  - Tabla **Tokens consumidos** (Claude, AGY y Total) en ventanas deslizantes de `5 h`, `1 día` y `1 semana`.
-- **Menú rápido:** clic en la barra de estado para cambiar de fuente, alternar modo compacto o abrir el transcript.
+- **Status Bar Indicator:** displays the active source, context window usage, cache hit ratio, remaining quota, and a `/compact` warning above 150k tokens.
+- **Colorized Tooltip:**
+  - Segmented progress bars color-coded by severity (`<55%` cyan, `55–80%` amber, `≥80%` red).
+  - Claude sessions highlighted in orange; AGY/Gemini sessions in blue-toned multicolor.
+  - **Claude Usage** and **AGY Usage** rate-limit windows (including 5-hour and weekly windows).
+  - **Tokens Consumed** summary table (Claude, AGY, and Total) across rolling `5h`, `1d`, and `1w` windows.
+- **Quick Menu:** click the status bar item to switch telemetry source, toggle compact mode, or open the active transcript.
 
-## Comandos
+## Commands
 
-- `lyaiContextMeter.menu`: Abrir menú / cambiar fuente
-- `lyaiContextMeter.refresh`: Actualizar ahora
-- `lyaiContextMeter.toggleCompact`: Alternar modo compacto
+- `lyaiContextMeter.menu`: Open menu / switch source
+- `lyaiContextMeter.refresh`: Refresh now
+- `lyaiContextMeter.toggleCompact`: Toggle compact mode
 
-## Configuración
+## Extension Settings
 
 - `lyaiContextMeter.source`: `auto` | `agy-cli` | `agy-vscode` | `claude`
-- `lyaiContextMeter.compact`: `boolean` (por defecto `false`)
-- `lyaiContextMeter.refreshMs`: intervalo en ms (por defecto `2000`)
-- `lyaiContextMeter.barWidth`: ancho de barra en bloques (por defecto `12`)
-- `lyaiContextMeter.activeMinutes`: minutos de inactividad para sesiones de Claude (por defecto `30`)
+- `lyaiContextMeter.compact`: `boolean` (default `false`)
+- `lyaiContextMeter.refreshMs`: refresh interval in ms (default `2000`)
+- `lyaiContextMeter.barWidth`: width in blocks for the context bar (default `12`)
+- `lyaiContextMeter.activeMinutes`: inactivity threshold in minutes for Claude sessions (default `30`)
 
-## Licencia
+## License
 
 MIT
