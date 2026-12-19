@@ -29,7 +29,11 @@ jobs:
         run: npx --yes @vscode/vsce@^4 publish --oidc
 
       - name: Publish to Open VSX Registry
-        if: ${{ secrets.OVSX_PAT != '' }}
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx --yes ovsx publish -p "$OVSX_PAT"
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx publish -p "$OVSX_PAT"
+          else
+            echo "OVSX_PAT not set; skipping Open VSX publish."
+          fi
