@@ -31,4 +31,4 @@ Real-time status bar monitor for context window usage, token consumption, cache 
 
 ## License
 
-MIT
+MIT. Independent community project, not affiliated with Anthropic, Google, or Microsoft.

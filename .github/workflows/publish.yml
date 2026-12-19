@@ -26,14 +26,14 @@ jobs:
         run: npm run build
 
       - name: Publish to Visual Studio Marketplace (Trusted Publishing OIDC)
-        run: npx --yes @vscode/vsce@^4 publish --oidc
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc
 
       - name: Publish to Open VSX Registry
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           if [ -n "$OVSX_PAT" ]; then
-            npx --yes ovsx publish -p "$OVSX_PAT"
+            npx --yes ovsx@1.5.0 publish -p "$OVSX_PAT"
           else
             echo "OVSX_PAT not set; skipping Open VSX publish."
           fi
