@@ -29,28 +29,49 @@ interface MeterSnapshot {
 }
 
 const LIVE_AGY_FILE = '/tmp/lyai-agy-statusline-live.json';
-/** Los escribe ~/.claude/bin/contexto_statusline.py, uno por cuenta: /tmp/lyai-claude-ratelimits-<accountUuid>.json */
-const CLAUDE_LIMITS_DIR = '/tmp';
+/** claude-statusline writes one file per account (mode 0600) in a private dir:
+ *  $XDG_RUNTIME_DIR/claude-statusline (or /run/user/<uid>/…, or ~/.cache/…)/ratelimits-<accountUuid>.json */
+function claudeLimitsDirs(): string[] {
+  const uid = typeof process.getuid === 'function' ? process.getuid() : -1;
+  const xs = [process.env.XDG_RUNTIME_DIR, uid >= 0 ? `/run/user/${uid}` : '']
+    .filter(Boolean).map(d => path.join(d as string, 'claude-statusline'));
+  xs.push(path.join(os.homedir(), '.cache', 'claude-statusline'));
+  return [...new Set(xs)];
+}
 
 interface LimitWin { pct: number; resetsAt: number }
 interface ClaudeLimits { email: string; fiveHour: LimitWin | null; sevenDay: LimitWin | null; ts: number }
 
 function readClaudeLimits(): ClaudeLimits[] {
-  const out: ClaudeLimits[] = [];
-  let files: string[] = [];
-  try { files = fs.readdirSync(CLAUDE_LIMITS_DIR).filter((f: string) => /^lyai-claude-ratelimits-.+\.json$/.test(f)); } catch { return out; }
+  const byAccount = new Map<string, ClaudeLimits>();
   const now = Date.now() / 1000;
+  const uid = typeof process.getuid === 'function' ? process.getuid() : -1;
+  // A window whose reset time has passed is at 0 % until a session reports again: show 0, never drop it.
   const win = (w: any): LimitWin | null =>
-    w && typeof w.used_percentage === 'number' && (typeof w.resets_at !== 'number' || w.resets_at > now)
-      ? { pct: w.used_percentage, resetsAt: Number(w.resets_at || 0) } : null;
-  for (const f of files) {
-    try {
-      const d = JSON.parse(fs.readFileSync(path.join(CLAUDE_LIMITS_DIR, f), 'utf8'));
-      const rl = d.rate_limits || {};
-      const l = { email: String(d.email || '?'), fiveHour: win(rl.five_hour), sevenDay: win(rl.seven_day), ts: Number(d.ts || 0) * 1000 };
-      if (l.fiveHour || l.sevenDay) out.push(l);
-    } catch { /* skip */ }
+    !w || typeof w.used_percentage !== 'number' ? null
+      : typeof w.resets_at === 'number' && w.resets_at <= now ? { pct: 0, resetsAt: 0 }
+      : { pct: w.used_percentage, resetsAt: Number(w.resets_at || 0) };
+  // New private dirs first; then the legacy /tmp files that sessions started before the switch still write
+  // (read only when owned by us and not a symlink).
+  const sources: [string, RegExp, boolean][] = claudeLimitsDirs().map(d => [d, /^ratelimits-([A-Za-z0-9-]+)\.json$/, false] as [string, RegExp, boolean]);
+  sources.push(['/tmp', /^lyai-claude-ratelimits-([A-Za-z0-9-]+)\.json$/, true]);
+  for (const [dir, re, legacy] of sources) {
+    let files: string[] = [];
+    try { files = fs.readdirSync(dir).filter((f: string) => re.test(f)); } catch { continue; }
+    for (const f of files) {
+      try {
+        const fp = path.join(dir, f);
+        if (legacy) { const st = fs.lstatSync(fp); if (!st.isFile() || (uid >= 0 && st.uid !== uid)) continue; }
+        const d = JSON.parse(fs.readFileSync(fp, 'utf8'));
+        const rl = d.rate_limits || {};
+        const l = { email: String(d.email || '?'), fiveHour: win(rl.five_hour), sevenDay: win(rl.seven_day), ts: Number(d.ts || 0) * 1000 };
+        const key = (re.exec(f) as RegExpExecArray)[1];
+        const prev = byAccount.get(key);
+        if ((l.fiveHour || l.sevenDay) && (!prev || prev.ts < l.ts)) byAccount.set(key, l);
+      } catch { /* skip */ }
+    }
   }
+  const out = [...byAccount.values()];
   return out.sort((a, b) => a.email.localeCompare(b.email));
 }
 
@@ -61,9 +82,17 @@ interface AgyQuota { email: string; plan: string; ts: number; wins: AgyQuotaWin[
 const AGY_QUOTA_NAMES: Record<string, string> = {
   'gemini-5h': 'Gemini (5h)', 'gemini-weekly': 'Gemini semanal', '3p-5h': 'Terceros (5h)', '3p-weekly': 'Terceros semanal',
 };
+/** The AGY live file sits in shared /tmp: read it only if it is a regular file owned by us. */
+function ownLiveFile(): fs.Stats | null {
+  try {
+    const st = fs.lstatSync(LIVE_AGY_FILE);
+    const uid = typeof process.getuid === 'function' ? process.getuid() : -1;
+    return st.isFile() && (uid < 0 || st.uid === uid) ? st : null;
+  } catch { return null; }
+}
 function readAgyQuota(): AgyQuota | null {
   try {
-    const st = fs.statSync(LIVE_AGY_FILE);
+    const st = ownLiveFile(); if (!st) return null;
     const d = JSON.parse(fs.readFileSync(LIVE_AGY_FILE, 'utf8'));
     const q = d.quota || {};
     const now = Date.now();
@@ -113,7 +142,8 @@ const C_OK = '#09D0F3';
 const C_WARN = '#F5A524';
 const C_BAD = '#F0524F';
 const C_GOOD = '#3DDC84';
-const esc = (t: string): string => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (t: string): string => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/[\\`*_{}\[\]()#+!|~]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const col = (c: string, t: string): string => `<span style="color:${c};">${t}</span>`;
 const lbl = (t: string): string => `**${col(C_LABEL, esc(t))}**`;
 const val = (t: string): string => col(C_VALUE, esc(t));
@@ -165,8 +195,7 @@ function fmtAge(tsMs: number): string {
 
 function readAgyLiveSnapshot(): MeterSnapshot | null {
   try {
-    if (!fs.existsSync(LIVE_AGY_FILE)) return null;
-    const st = fs.statSync(LIVE_AGY_FILE);
+    const st = ownLiveFile(); if (!st) return null;
     const raw = fs.readFileSync(LIVE_AGY_FILE, 'utf8');
     const data = JSON.parse(raw);
     const cw = data.context_window || {};
@@ -531,7 +560,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     const freeTokens = Math.max(0, snap.winSize - snap.curCtx);
     const md = new vscode.MarkdownString('', true);
-    md.isTrusted = true;
+    md.isTrusted = false; // no command: links; text comes from files on disk
     md.supportHtml = true;
     md.appendMarkdown(`### ${col(C_OK, 'LyAi')} Token & Context Meter\n\n`);
     md.appendMarkdown(`${lbl('Fuente:')} ${nameColored(label(snap), snap.source)} ${col(C_MUTED, '(' + fmtAge(snap.timestampMs) + ')')}  \n`);

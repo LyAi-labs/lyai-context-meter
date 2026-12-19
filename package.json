@@ -3,7 +3,7 @@
 	"displayName": "LyAi Token & Context Meter",
 	"description": "Real-time status bar monitor for context window usage, tokens, cache hit ratio, and rate limits in VS Code (Antigravity CLI, Antigravity VS Code, and Claude Code).",
 	"publisher": "lyai",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
