@@ -391,10 +391,17 @@ function parseClaudeFile(filePath: string, mtimeMs: number, project: string): Me
   };
 }
 
+/** Session folders are the project path with every non-alphanumeric char turned into '-'.
+ *  Strip the prefixes from `lyaiContextMeter.projectPrefixes` (paths) and the home dir to get a short name. */
 function projectLabel(slug: string): string {
-  const s = slug.replace(/^-opt-lyai-app-/, '').replace(/^-opt-lyai-agents-/, '').replace(/^-opt-lyai$/, 'pm')
-    .replace(/^-home-lyai$/, 'home').replace(/^-/, '');
-  return s || slug;
+  const toSlug = (p: string) => p.replace(/[^A-Za-z0-9]/g, '-');
+  const home = toSlug(os.homedir());
+  if (slug === home) return '~';
+  const prefixes = vscode.workspace.getConfiguration('lyaiContextMeter').get<string[]>('projectPrefixes', []) ?? [];
+  for (const p of [...prefixes.map(toSlug), home].sort((a, b) => b.length - a.length)) {
+    if (slug.startsWith(p + '-')) return slug.slice(p.length + 1) || slug;
+  }
+  return slug.replace(/^-/, '') || slug;
 }
 
 /** Todas las sesiones de Claude Code con actividad en los últimos N minutos, de cualquier proyecto. */

@@ -27,6 +27,7 @@ Real-time status bar monitor for context window usage, token consumption, cache 
 - `lyaiContextMeter.refreshMs`: refresh interval in ms (default `2000`)
 - `lyaiContextMeter.barWidth`: width in blocks for the context bar (default `12`)
 - `lyaiContextMeter.activeMinutes`: inactivity threshold in minutes for Claude sessions (default `30`)
+- `lyaiContextMeter.projectPrefixes`: path prefixes stripped from project names in the session list (default `[]`; your home directory is always stripped)
 
 ## License
 

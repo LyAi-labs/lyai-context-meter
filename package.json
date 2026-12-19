@@ -3,7 +3,7 @@
 	"displayName": "LyAi Token & Context Meter",
 	"description": "Real-time status bar monitor for context window usage, tokens, cache hit ratio, and rate limits in VS Code (Antigravity CLI, Antigravity VS Code, and Claude Code).",
 	"publisher": "lyai",
-	"version": "1.2.1",
+	"version": "1.2.2",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -100,6 +100,14 @@
 					"type": "number",
 					"default": 30,
 					"description": "Inactivity minutes after which a Claude session is no longer counted."
+				},
+				"lyaiContextMeter.projectPrefixes": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"description": "Path prefixes stripped from project names in the session list (e.g. /home/me/work). The home directory is always stripped."
 				}
 			}
 		},
