@@ -1,28 +1,58 @@
-# LyAi Token & Context Meter
+# LyAi Usage & Quota Monitor
 
-Real-time status bar monitor for context window usage, token consumption, cache hit ratio, and rate limits in VS Code / Antigravity across **Claude Code**, **Antigravity CLI**, and **Antigravity VS Code**.
+### Know your limits before you hit them.
 
-![LyAi Token & Context Meter Tooltip](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/preview.png)
+Monitor your AI coding sessions, token consumption and account quotas directly from the VS Code status bar.
+**Multiple accounts. Multiple agents. One view.**
+
+[Download VSIX](https://github.com/LyAi-labs/lyai-context-meter/releases) · [Report an issue](https://github.com/LyAi-labs/lyai-context-meter/issues) · [Source code](https://github.com/LyAi-labs/lyai-context-meter)
+
+![LyAi Usage & Quota Monitor](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/preview.png)
+
+## Why
+
+You're running several AI coding sessions. One account is close to its weekly limit, another still has room, and your current conversation is running out of context. Which one do you use next?
+
+LyAi Usage & Quota Monitor puts that answer in your editor.
+
+## Features
+
+| Feature | What you get |
+|---|---|
+| **Multi-account monitoring** | 5-hour and weekly quota per Claude account, side by side. |
+| **Reset countdowns** | When each quota window refreshes. |
+| **Context window** | How much context each active session has used, with a `/compact` warning above 150k tokens. |
+| **Token tracking** | Input and output tokens for Claude, Antigravity and total over rolling 5h, 1d and 1w windows. |
+| **Cache efficiency** | Cache hit ratio of the active session. |
+| **Active sessions** | Every recent session, colour-coded by how close it is to its context limit. |
+| **Compact mode** | A smaller status bar item. |
+
+## Supported agents
+
+- Claude Code
+- Antigravity CLI
+- Antigravity VS Code
 
 ## Install
 
-Download the latest `.vsix` from [Releases](https://github.com/LyAi-labs/lyai-context-meter/releases) and install it in VS Code:
+Download the latest `.vsix` from [Releases](https://github.com/LyAi-labs/lyai-context-meter/releases):
 
 ```sh
 code --install-extension lyai-context-meter.vsix
 ```
 
-Or via **Extensions → `...` → Install from VSIX…**.
+Or **Extensions → `...` → Install from VSIX…**.
 
-## Features
+## Claude quotas: data source
 
-- **Status Bar Indicator:** displays the active source, context window usage, cache hit ratio, remaining quota, and a `/compact` warning above 150k tokens.
-- **Colorized Tooltip:**
-  - Segmented progress bars color-coded by severity (`<55%` cyan, `55–80%` amber, `≥80%` red).
-  - Claude sessions highlighted in orange; AGY/Gemini sessions in blue-toned multicolor.
-  - **Claude Usage** and **AGY Usage** rate-limit windows (including 5-hour and weekly windows).
-  - **Tokens Consumed** summary table (Claude, AGY, and Total) across rolling `5h`, `1d`, and `1w` windows.
-- **Quick Menu:** click the status bar item to switch telemetry source, toggle compact mode, or open the active transcript.
+Claude Code only exposes `rate_limits` (5-hour and weekly windows, Pro/Max plans) to its [status line command](https://code.claude.com/docs/en/statusline). The extension reads one file per account written by your status line script:
+
+```
+$XDG_RUNTIME_DIR/claude-statusline/ratelimits-<accountUuid>.json   (or ~/.cache/claude-statusline/)
+{"rate_limits": {...}, "ts": <unix seconds>, "email": "<account email>"}
+```
+
+Take `accountUuid` and `email` from `oauthAccount` in `$CLAUDE_CONFIG_DIR/.claude.json` (default `~/.claude.json`) **on every refresh**, so each account set up with its own [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) lands in its own file. Context and token data need no setup: they come from local session transcripts.
 
 ## Commands
 

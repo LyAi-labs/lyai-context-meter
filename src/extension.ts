@@ -54,7 +54,7 @@ function readClaudeLimits(): ClaudeLimits[] {
   // New private dirs first; then the legacy /tmp files that sessions started before the switch still write
   // (read only when owned by us and not a symlink).
   const sources: [string, RegExp, boolean][] = claudeLimitsDirs().map(d => [d, /^ratelimits-([A-Za-z0-9-]+)\.json$/, false] as [string, RegExp, boolean]);
-  sources.push(['/tmp', /^lyai-claude-ratelimits-([A-Za-z0-9-]+)\.json$/, true]);
+  // Legacy /tmp files dropped (1.2.4): stale ones from before the switch mixed accounts.
   for (const [dir, re, legacy] of sources) {
     let files: string[] = [];
     try { files = fs.readdirSync(dir).filter((f: string) => re.test(f)); } catch { continue; }
@@ -477,7 +477,7 @@ function collectSnapshots(activeMinutes: number): MeterSnapshot[] {
 export function activate(context: vscode.ExtensionContext): void {
   const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1000);
   item.command = 'lyaiContextMeter.menu';
-  item.name = 'LyAi Token & Context Meter';
+  item.name = 'LyAi Usage & Quota Monitor';
   item.show();
   context.subscriptions.push(item);
 
@@ -505,7 +505,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     if (!snap) {
       item.text = '$(lyai-logo) ctx: esperando sesión...';
-      item.tooltip = 'LyAi Token & Context Meter — Sin sesiones activas detectadas aún.';
+      item.tooltip = 'LyAi Usage & Quota Monitor — Sin sesiones activas detectadas aún.';
       item.backgroundColor = undefined;
       item.color = undefined;
       return;
@@ -569,7 +569,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const md = new vscode.MarkdownString('', true);
     md.isTrusted = false; // no command: links; text comes from files on disk
     md.supportHtml = true;
-    md.appendMarkdown(`### ${col(C_OK, 'LyAi')} Token & Context Meter\n\n`);
+    md.appendMarkdown(`### ${col(C_OK, 'LyAi')} Usage & Quota Monitor\n\n`);
     md.appendMarkdown(`${lbl('Fuente:')} ${nameColored(label(snap), snap.source)} ${col(C_MUTED, '(' + fmtAge(snap.timestampMs) + ')')}  \n`);
     md.appendMarkdown(`${lbl('Modelo:')} ${val(snap.model)}  \n`);
     md.appendMarkdown(`${lbl('Contexto:')} ${cBar(snap.usedPct, 20)} ${cPct(snap.usedPct, 1)} ${col(C_MUTED, `(${fmtK(snap.curCtx)} / ${fmtK(snap.winSize)} · ${fmtK(freeTokens)} libres)`)}  \n`);
@@ -640,7 +640,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
 
       const chosen = await vscode.window.showQuickPick(picks, {
-        title: 'LyAi Token & Context Meter',
+        title: 'LyAi Usage & Quota Monitor',
         placeHolder: 'Elige fuente de telemetría o vista',
       });
       if (!chosen) return;

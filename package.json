@@ -1,9 +1,9 @@
 {
 	"name": "lyai-context-meter",
-	"displayName": "LyAi Token & Context Meter",
-	"description": "Real-time status bar monitor for context window usage, tokens, cache hit ratio, and rate limits in VS Code (Antigravity CLI, Antigravity VS Code, and Claude Code).",
+	"displayName": "LyAi Usage & Quota Monitor",
+	"description": "Monitor AI usage across multiple accounts and coding agents from VS Code: tokens, context windows, cache efficiency, 5-hour and weekly quotas, and reset times for Claude Code and Antigravity.",
 	"publisher": "lyai",
-	"version": "1.2.3",
+	"version": "1.2.6",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -39,7 +39,12 @@
 		"claude",
 		"gemini",
 		"antigravity",
-		"telemetry"
+		"telemetry",
+		"multi-account",
+		"rate-limits",
+		"quota-monitor",
+		"claude-code",
+		"ai-agents"
 	],
 	"galleryBanner": {
 		"color": "#011D45",
@@ -56,19 +61,19 @@
 		"commands": [
 			{
 				"command": "lyaiContextMeter.menu",
-				"title": "LyAi Context Meter: Open menu / switch source"
+				"title": "LyAi Usage Monitor: Open menu / switch source"
 			},
 			{
 				"command": "lyaiContextMeter.refresh",
-				"title": "LyAi Context Meter: Refresh now"
+				"title": "LyAi Usage Monitor: Refresh now"
 			},
 			{
 				"command": "lyaiContextMeter.toggleCompact",
-				"title": "LyAi Context Meter: Toggle compact mode"
+				"title": "LyAi Usage Monitor: Toggle compact mode"
 			}
 		],
 		"configuration": {
-			"title": "LyAi Token & Context Meter",
+			"title": "LyAi Usage & Quota Monitor",
 			"properties": {
 				"lyaiContextMeter.source": {
 					"type": "string",
