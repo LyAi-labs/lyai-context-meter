@@ -4,3 +4,4 @@ tsconfig.json
 instalar.sh
 *.vsix
 .github/**
+media/demo.gif

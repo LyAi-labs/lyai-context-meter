@@ -7,7 +7,7 @@ Monitor your AI coding sessions, token consumption and account quotas directly f
 
 [Download VSIX](https://github.com/LyAi-labs/lyai-context-meter/releases) · [Report an issue](https://github.com/LyAi-labs/lyai-context-meter/issues) · [Source code](https://github.com/LyAi-labs/lyai-context-meter)
 
-![LyAi Usage & Quota Monitor](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/preview.png)
+![LyAi Usage & Quota Monitor demo](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/demo.gif)
 
 ## Why
 

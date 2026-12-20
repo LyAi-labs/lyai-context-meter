@@ -571,7 +571,7 @@ export function activate(context: vscode.ExtensionContext): void {
     md.supportHtml = true;
     md.appendMarkdown(`### ${col(C_OK, 'LyAi')} Usage & Quota Monitor\n\n`);
     md.appendMarkdown(`${lbl('Source:')} ${nameColored(label(snap), snap.source)} ${col(C_MUTED, '(' + fmtAge(snap.timestampMs) + ')')}  \n`);
-    md.appendMarkdown(`${lbl('Modelo:')} ${val(snap.model)}  \n`);
+    md.appendMarkdown(`${lbl('Model:')} ${val(snap.model)}  \n`);
     md.appendMarkdown(`${lbl('Context:')} ${cBar(snap.usedPct, 20)} ${cPct(snap.usedPct, 1)} ${col(C_MUTED, `(${fmtK(snap.curCtx)} / ${fmtK(snap.winSize)} · ${fmtK(freeTokens)} free)`)}  \n`);
     md.appendMarkdown(`${lbl('Session total:')} ${col(C_OK, '↑')} ${val(fmtK(snap.totalIn))} ${col(C_MUTED, 'in')} · ${col(C_GOOD, '↓')} ${val(fmtK(snap.totalOut))} ${col(C_MUTED, 'out')}  \n`);
     if (snap.cacheHitPct !== null) md.appendMarkdown(`${lbl('Cache hit (last turn):')} ${col(snap.cacheHitPct >= 80 ? C_GOOD : snap.cacheHitPct >= 50 ? C_WARN : C_BAD, snap.cacheHitPct.toFixed(0) + '%')}  \n`);
