@@ -3,7 +3,7 @@
 	"displayName": "LyAi Usage & Quota Monitor",
 	"description": "Monitor AI usage across multiple accounts and coding agents from VS Code: tokens, context windows, cache efficiency, 5-hour and weekly quotas, and reset times for Claude Code and Antigravity.",
 	"publisher": "lyai",
-	"version": "1.2.6",
+	"version": "1.3.0",
 	"license": "MIT",
 	"repository": {
 		"type": "git",

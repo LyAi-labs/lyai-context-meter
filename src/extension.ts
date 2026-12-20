@@ -187,10 +187,10 @@ function inferWindowSize(model: string): number {
 
 function fmtAge(tsMs: number): string {
   const sec = Math.max(0, Math.round((Date.now() - tsMs) / 1000));
-  if (sec < 60) return `hace ${sec}s`;
+  if (sec < 60) return `${sec}s ago`;
   const min = Math.round(sec / 60);
-  if (min < 60) return `hace ${min}m`;
-  return `hace ${Math.round(min / 60)}h`;
+  if (min < 60) return `${min}m ago`;
+  return `${Math.round(min / 60)}h ago`;
 }
 
 function readAgyLiveSnapshot(): MeterSnapshot | null {
@@ -404,7 +404,7 @@ function projectLabel(slug: string): string {
   return slug.replace(/^-/, '') || slug;
 }
 
-/** Todas las sesiones de Claude Code con actividad en los últimos N minutos, de cualquier proyecto. */
+/** Every Claude Code session active in the last N minutes, from any project. */
 function readClaudeTranscripts(activeMinutes: number): MeterSnapshot[] {
   const out: MeterSnapshot[] = [];
   try {
@@ -504,8 +504,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const limits = readClaudeLimits();
 
     if (!snap) {
-      item.text = '$(lyai-logo) ctx: esperando sesión...';
-      item.tooltip = 'LyAi Usage & Quota Monitor — Sin sesiones activas detectadas aún.';
+      item.text = '$(lyai-logo) ctx: waiting for a session...';
+      item.tooltip = 'LyAi Usage & Quota Monitor — No active sessions detected yet.';
       item.backgroundColor = undefined;
       item.color = undefined;
       return;
@@ -524,7 +524,7 @@ export function activate(context: vscode.ExtensionContext): void {
         parts.push(`cache ${Math.round(snap.cacheHitPct)}%`);
       }
       if (snap.quotaPct !== null) {
-        parts.push(`cuota ${Math.round(snap.quotaPct)}%`);
+        parts.push(`quota ${Math.round(snap.quotaPct)}%`);
       }
       if (snap.costUsd !== null) {
         parts.push(`$${snap.costUsd.toFixed(2)}`);
@@ -532,7 +532,7 @@ export function activate(context: vscode.ExtensionContext): void {
       for (const lim of limits) {
         const l: string[] = [];
         if (lim.fiveHour) l.push(`5h ${Math.round(lim.fiveHour.pct)}%`);
-        if (lim.sevenDay) l.push(`sem ${Math.round(lim.sevenDay.pct)}%`);
+        if (lim.sevenDay) l.push(`wk ${Math.round(lim.sevenDay.pct)}%`);
         parts.push(limits.length > 1 ? `${shortName(lim.email)} ${l.join(' ')}` : l.join(' '));
       }
       if (snap.taskCount > 0) parts.push(`bg:${snap.taskCount}`);
@@ -545,7 +545,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     if (allSnapshots.length > 1) {
       const others = allSnapshots.length - 1;
-      parts.push(compact ? `+${others}` : `+${others} ${others === 1 ? 'sesión' : 'sesiones'}`);
+      parts.push(compact ? `+${others}` : `+${others} ${others === 1 ? 'session' : 'sessions'}`);
     }
     // Alarma por la cuenta con MÁS margen: si una se agota, la otra sirve de respaldo.
     const limitMax = limits.length ? Math.min(...limits.map((l) => Math.max(l.fiveHour?.pct ?? 0, l.sevenDay?.pct ?? 0))) : 0;
@@ -570,43 +570,43 @@ export function activate(context: vscode.ExtensionContext): void {
     md.isTrusted = false; // no command: links; text comes from files on disk
     md.supportHtml = true;
     md.appendMarkdown(`### ${col(C_OK, 'LyAi')} Usage & Quota Monitor\n\n`);
-    md.appendMarkdown(`${lbl('Fuente:')} ${nameColored(label(snap), snap.source)} ${col(C_MUTED, '(' + fmtAge(snap.timestampMs) + ')')}  \n`);
+    md.appendMarkdown(`${lbl('Source:')} ${nameColored(label(snap), snap.source)} ${col(C_MUTED, '(' + fmtAge(snap.timestampMs) + ')')}  \n`);
     md.appendMarkdown(`${lbl('Modelo:')} ${val(snap.model)}  \n`);
-    md.appendMarkdown(`${lbl('Contexto:')} ${cBar(snap.usedPct, 20)} ${cPct(snap.usedPct, 1)} ${col(C_MUTED, `(${fmtK(snap.curCtx)} / ${fmtK(snap.winSize)} · ${fmtK(freeTokens)} libres)`)}  \n`);
-    md.appendMarkdown(`${lbl('Sesión acumulada:')} ${col(C_OK, '↑')} ${val(fmtK(snap.totalIn))} ${col(C_MUTED, 'in')} · ${col(C_GOOD, '↓')} ${val(fmtK(snap.totalOut))} ${col(C_MUTED, 'out')}  \n`);
-    if (snap.cacheHitPct !== null) md.appendMarkdown(`${lbl('Cache hit último turno:')} ${col(snap.cacheHitPct >= 80 ? C_GOOD : snap.cacheHitPct >= 50 ? C_WARN : C_BAD, snap.cacheHitPct.toFixed(0) + '%')}  \n`);
-    if (snap.quotaPct !== null) md.appendMarkdown(`${lbl('Cuota restante:')} ${col(snap.quotaPct <= 20 ? C_BAD : snap.quotaPct <= 45 ? C_WARN : C_GOOD, snap.quotaPct.toFixed(0) + '%')}  \n`);
-    if (snap.costUsd !== null) md.appendMarkdown(`${lbl('Coste estimado:')} ${val('$' + snap.costUsd.toFixed(2))}  \n`);
+    md.appendMarkdown(`${lbl('Context:')} ${cBar(snap.usedPct, 20)} ${cPct(snap.usedPct, 1)} ${col(C_MUTED, `(${fmtK(snap.curCtx)} / ${fmtK(snap.winSize)} · ${fmtK(freeTokens)} free)`)}  \n`);
+    md.appendMarkdown(`${lbl('Session total:')} ${col(C_OK, '↑')} ${val(fmtK(snap.totalIn))} ${col(C_MUTED, 'in')} · ${col(C_GOOD, '↓')} ${val(fmtK(snap.totalOut))} ${col(C_MUTED, 'out')}  \n`);
+    if (snap.cacheHitPct !== null) md.appendMarkdown(`${lbl('Cache hit (last turn):')} ${col(snap.cacheHitPct >= 80 ? C_GOOD : snap.cacheHitPct >= 50 ? C_WARN : C_BAD, snap.cacheHitPct.toFixed(0) + '%')}  \n`);
+    if (snap.quotaPct !== null) md.appendMarkdown(`${lbl('Quota left:')} ${col(snap.quotaPct <= 20 ? C_BAD : snap.quotaPct <= 45 ? C_WARN : C_GOOD, snap.quotaPct.toFixed(0) + '%')}  \n`);
+    if (snap.costUsd !== null) md.appendMarkdown(`${lbl('Estimated cost:')} ${val('$' + snap.costUsd.toFixed(2))}  \n`);
     for (const lim of limits) {
       md.appendMarkdown(`\n${lbl('Claude Usage ·')} **${emailColored(lim.email)}** ${col(C_MUTED, '(' + fmtAge(lim.ts) + '):')}  \n`);
-      if (lim.fiveHour) md.appendMarkdown(`${col(C_LABEL, 'Sesión (5h):')} ${cBar(lim.fiveHour.pct, 20)} ${cPct(lim.fiveHour.pct, 0)} ${col(C_MUTED, '· reinicia en')} ${val(fmtReset(lim.fiveHour.resetsAt))}  \n`);
-      if (lim.sevenDay) md.appendMarkdown(`${col(C_LABEL, 'Semanal:')} ${cBar(lim.sevenDay.pct, 20)} ${cPct(lim.sevenDay.pct, 0)} ${col(C_MUTED, '· reinicia en')} ${val(fmtReset(lim.sevenDay.resetsAt))}  \n`);
+      if (lim.fiveHour) md.appendMarkdown(`${col(C_LABEL, 'Session (5h):')} ${cBar(lim.fiveHour.pct, 20)} ${cPct(lim.fiveHour.pct, 0)} ${col(C_MUTED, '· resets in')} ${val(fmtReset(lim.fiveHour.resetsAt))}  \n`);
+      if (lim.sevenDay) md.appendMarkdown(`${col(C_LABEL, 'Weekly:')} ${cBar(lim.sevenDay.pct, 20)} ${cPct(lim.sevenDay.pct, 0)} ${col(C_MUTED, '· resets in')} ${val(fmtReset(lim.sevenDay.resetsAt))}  \n`);
     }
     const agyQ = readAgyQuota();
     if (agyQ) {
       md.appendMarkdown(`\n${nameColored('AGY Usage', 'AGY')} **·** **${emailColored(agyQ.email)}** ${col(C_MUTED, '(' + fmtAge(agyQ.ts) + (agyQ.plan ? ' · ' + esc(agyQ.plan) : '') + '):')}  \n`);
-      for (const w of agyQ.wins) md.appendMarkdown(`${col(C_LABEL, esc(w.name) + ':')} ${cBar(w.pct, 20)} ${cPct(w.pct, 0)} ${w.expired ? col(C_MUTED, '· renovada (sin dato nuevo)') : w.resetsAt ? col(C_MUTED, '· reinicia en') + ' ' + val(fmtReset(w.resetsAt)) : ''}  \n`);
+      for (const w of agyQ.wins) md.appendMarkdown(`${col(C_LABEL, esc(w.name) + ':')} ${cBar(w.pct, 20)} ${cPct(w.pct, 0)} ${w.expired ? col(C_MUTED, '· renewed (no new data)') : w.resetsAt ? col(C_MUTED, '· resets in') + ' ' + val(fmtReset(w.resetsAt)) : ''}  \n`);
     }
     {
       const ut = getUsageTotals();
-      md.appendMarkdown(`\n---\n${lbl('Tokens consumidos')} ${col(C_MUTED, '(' + col(C_OK, '↑') + ' entrada con caché · ' + col(C_GOOD, '↓') + ' salida)' + (ut.ready ? '' : ' calculando…'))}\n\n`);
+      md.appendMarkdown(`\n---\n${lbl('Tokens used')} ${col(C_MUTED, '(' + col(C_OK, '↑') + ' input incl. cache · ' + col(C_GOOD, '↓') + ' output)' + (ut.ready ? '' : ' computing…'))}\n\n`);
       const cell = (t: Tok): string => `${col(C_OK, '↑')} ${val(fmtBig(t.inT))} ${col(C_GOOD, '↓')} ${val(fmtBig(t.outT))}`;
-      md.appendMarkdown(`| | ${col(C_LABEL, '**5 h**')} | ${col(C_LABEL, '**1 día**')} | ${col(C_LABEL, '**1 semana**')} |\n|:--|:--|:--|:--|\n`);
+      md.appendMarkdown(`| | ${col(C_LABEL, '**5 h**')} | ${col(C_LABEL, '**1 day**')} | ${col(C_LABEL, '**1 week**')} |\n|:--|:--|:--|:--|\n`);
       md.appendMarkdown(`| ${nameColored('Claude', 'Claude')} | ${cell(ut.h5.claude)} | ${cell(ut.d1.claude)} | ${cell(ut.w1.claude)} |\n`);
       md.appendMarkdown(`| ${nameColored('AGY', 'AGY')} | ${cell(ut.h5.agy)} | ${cell(ut.d1.agy)} | ${cell(ut.w1.agy)} |\n`);
       md.appendMarkdown(`| **${col('#FFFFFF', 'Total')}** | ${cell(ut.h5.total)} | ${cell(ut.d1.total)} | ${cell(ut.w1.total)} |\n`);
     }
     if (needsCompact) {
-      md.appendMarkdown(`\n> ${col(C_WARN, '**Aviso LyAi:** contexto ≥ 150k tokens — recomienda <b>/compact</b> antes de cambiar de modelo.')}\n`);
+      md.appendMarkdown(`\n> ${col(C_WARN, '**LyAi notice:** context ≥ 150k tokens — run <b>/compact</b> before switching models.')}\n`);
     }
     if (allSnapshots.length > 1) {
-      md.appendMarkdown(`\n---\n${lbl(allSnapshots.length + ' sesiones activas')} ${col(C_MUTED, '(de mayor a menor contexto):')}\n\n`);
+      md.appendMarkdown(`\n---\n${lbl(allSnapshots.length + ' active sessions')} ${col(C_MUTED, '(largest context first):')}\n\n`);
       for (const s of [...allSnapshots].sort((x, y) => y.curCtx - x.curCtx)) {
         const warn = s.curCtx >= 150_000 ? ' ' + col(C_WARN, '⚠ /compact') : '';
         md.appendMarkdown(`- ${s === snap ? col(C_OK, '▶ ') : ''}${nameColored(label(s), s.source)} ${cBar(s.usedPct, 10)} ${cPct(s.usedPct, 1)} ${col(C_MUTED, `(${fmtK(s.curCtx)}) · ${fmtAge(s.timestampMs)}`)}${warn}\n`);
       }
     }
-    md.appendMarkdown(`\n${col(C_MUTED, '*Clic para cambiar fuente, alternar compacto o abrir transcript.*')}`);
+    md.appendMarkdown(`\n${col(C_MUTED, '*Click to switch source, toggle compact mode or open the transcript.*')}`);
     item.tooltip = md;
   };
 
@@ -624,24 +624,24 @@ export function activate(context: vscode.ExtensionContext): void {
       const compact = cfg.get<boolean>('compact', false);
 
       const picks: Array<vscode.QuickPickItem & { action: string }> = [
-        { label: `$(sync) Actualizar ahora`, description: lastSelected ? `${lastSelected.source} · ${lastSelected.usedPct.toFixed(1)}%` : '', action: 'refresh' },
-        { label: `$(arrow-both) Modo ${compact ? 'completo (tokens + cache + cuota)' : 'compacto (solo barra + %)'}`, action: 'compact' },
-        { label: `$(sparkle) Fuente: Auto (sesión de esta ventana)`, description: pref === 'auto' && !pinnedPath ? 'activo' : '', action: 'src:auto' },
-        { label: `$(terminal) Fuente: Antigravity CLI (agy)`, description: pref === 'agy-cli' ? 'activo' : '', action: 'src:agy-cli' },
-        { label: `$(hubot) Fuente: Antigravity VS Code`, description: pref === 'agy-vscode' ? 'activo' : '', action: 'src:agy-vscode' },
-        { label: `$(comment-discussion) Fuente: Claude Code`, description: pref === 'claude' ? 'activo' : '', action: 'src:claude' },
+        { label: `$(sync) Refresh now`, description: lastSelected ? `${lastSelected.source} · ${lastSelected.usedPct.toFixed(1)}%` : '', action: 'refresh' },
+        { label: `$(arrow-both) ${compact ? 'Full mode (tokens + cache + quota)' : 'Compact mode (bar + % only)'}`, action: 'compact' },
+        { label: `$(sparkle) Source: Auto (this window's session)`, description: pref === 'auto' && !pinnedPath ? 'active' : '', action: 'src:auto' },
+        { label: `$(terminal) Source: Antigravity CLI (agy)`, description: pref === 'agy-cli' ? 'active' : '', action: 'src:agy-cli' },
+        { label: `$(hubot) Source: Antigravity VS Code`, description: pref === 'agy-vscode' ? 'active' : '', action: 'src:agy-vscode' },
+        { label: `$(comment-discussion) Source: Claude Code`, description: pref === 'claude' ? 'active' : '', action: 'src:claude' },
       ];
       for (const s of [...allSnapshots].sort((x, y) => y.curCtx - x.curCtx)) {
         if (!s.transcriptPath) continue;
-        picks.push({ label: `$(lyai-logo) Ver: ${label(s)}`, description: `${s.usedPct.toFixed(1)}% (${fmtK(s.curCtx)}) · ${fmtAge(s.timestampMs)}${s.transcriptPath === pinnedPath ? ' · fijada' : ''}`, action: `pin:${s.transcriptPath}` });
+        picks.push({ label: `$(lyai-logo) View: ${label(s)}`, description: `${s.usedPct.toFixed(1)}% (${fmtK(s.curCtx)}) · ${fmtAge(s.timestampMs)}${s.transcriptPath === pinnedPath ? ' · pinned' : ''}`, action: `pin:${s.transcriptPath}` });
       }
       if (lastSelected?.transcriptPath && fs.existsSync(lastSelected.transcriptPath)) {
-        picks.push({ label: `$(file-code) Abrir transcript activo`, description: path.basename(lastSelected.transcriptPath), action: 'open' });
+        picks.push({ label: `$(file-code) Open active transcript`, description: path.basename(lastSelected.transcriptPath), action: 'open' });
       }
 
       const chosen = await vscode.window.showQuickPick(picks, {
         title: 'LyAi Usage & Quota Monitor',
-        placeHolder: 'Elige fuente de telemetría o vista',
+        placeHolder: 'Choose a telemetry source or view',
       });
       if (!chosen) return;
       if (chosen.action === 'refresh') {
