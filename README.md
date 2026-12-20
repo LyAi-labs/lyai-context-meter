@@ -9,6 +9,8 @@ Monitor your AI coding sessions, token consumption and account quotas directly f
 
 ![LyAi Usage & Quota Monitor demo](https://raw.githubusercontent.com/LyAi-labs/lyai-context-meter/main/media/demo.gif)
 
+https://github.com/user-attachments/assets/14f64c31-1394-41c5-a40d-6885f76f97ef
+
 ## Why
 
 You're running several AI coding sessions. One account is close to its weekly limit, another still has room, and your current conversation is running out of context. Which one do you use next?
